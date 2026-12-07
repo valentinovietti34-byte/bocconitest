@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bocconi Test Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plain exam-portal look: white page, one green brand colour, modest type, square-ish edges, tables over cards. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151716);--card:light-dark(#fff,#1c1f1e);--soft:light-dark(#f5f6f5,#202423);--ink:light-dark(#1f2321,#e6e8e7);--mut:light-dark(#5f6663,#9aa19e);--line:light-dark(#d9dcda,#343a38);--g:light-dark(#0f5c4d,#3fa58d);--red:light-dark(#b3261e,#f2867e);--redbg:light-dark(#fbeceb,#3a2120);--ok:light-dark(#1e6b3a,#7fcf98);--okbg:light-dark(#e9f4ec,#1b2e22);--pen:light-dark(#1f2321,#e6e8e7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.2}h1{font-size:17px}h2{font-size:20px;margin-bottom:12px}h3{font-size:15px}
+.wrap{max-width:1080px;margin:auto}.band{padding:28px max(4vw,16px)}
+.top{background:var(--g);color:#fff;padding:12px max(4vw,16px);border-radius:0 0 22px 22px}.top .wrap{display:flex;align-items:center;gap:12px}.top span{opacity:.8;font-size:14px}
+button,select{font:inherit;font-size:15px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 18px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--mut)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}button.pri:hover{filter:brightness(1.1)}
+button:disabled{opacity:.45;cursor:default}
+.homeg{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.box{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--soft)}
+.box label{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-bottom:12px}.box select,.box button{width:100%}.box select{border-radius:12px;padding-inline:12px}
+.box p{font-size:13px;color:var(--mut);margin:12px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-weight:600;color:var(--mut);font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:var(--soft)}tbody tr:hover td:first-child{border-radius:12px 0 0 12px}tbody tr:hover td:last-child{border-radius:0 12px 12px 0}td button{min-height:32px;padding:3px 12px;font-size:14px}
+.empty{color:var(--mut);padding:10px 0;font-size:15px}.note{font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}#home .scroll{border:1px solid var(--line);border-radius:18px;padding:4px 6px}tbody tr:last-child td{border-bottom:0}
+/* exam */
+.ebar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.ebar .sp{flex:1}.pill{font-size:14px;color:var(--mut)}
+.timer{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.timer.low{color:var(--red)}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:32px;align-items:start}
+.passage{background:var(--soft);border:1px solid var(--line);padding:14px 18px;border-radius:16px;margin-bottom:18px;max-height:46vh;overflow:auto;font-size:15.5px}
+.passage p{margin:0 0 10px}.qn{color:var(--mut);font-size:14px;margin-bottom:6px}
+.qt{font-size:18px;margin:0 0 16px;max-width:70ch}
+.opts{display:grid;gap:8px;max-width:720px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:10px 14px;border-radius:14px;min-height:46px;width:100%}
+.b{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--mut);border-radius:50%;font-size:12px;font-weight:600;flex:none;font-style:normal}
+.opt.sel{border-color:var(--g);background:var(--soft)}.opt.sel .b{background:var(--g);border-color:var(--g);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .b{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{border-color:var(--red);background:var(--redbg)}.opt.bad .b{background:var(--red);border-color:var(--red);color:#fff}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.nav{border:1px solid var(--line);border-radius:18px;padding:12px;position:sticky;top:70px}
+.nav h3{margin-bottom:8px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.grid button{min-height:32px;padding:0;font-size:13px;border-radius:10px;position:relative}.grid button.a{background:var(--g);color:#fff;border-color:var(--g)}.grid button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.grid button.fl:after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.grid button.r{background:var(--okbg);border-color:var(--ok)}.grid button.x{background:var(--redbg);border-color:var(--red)}
+.secl{font-size:12px;color:var(--mut);margin:8px 0 2px;grid-column:1/-1}
+.expl{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--soft);border:1px solid var(--line);max-width:720px;font-size:15.5px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:16px;z-index:20}
+.modal>div{background:var(--card);border-radius:20px;padding:20px;max-width:420px;width:100%}.modal p{color:var(--mut)}
+/* results */
+.score{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:32px;align-items:start}
+.big{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.big small{font-size:18px;color:var(--mut);font-weight:400}
+.lede{color:var(--mut);font-size:15px}
+.sbars{display:grid;gap:8px}.sb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:14px}
+.sb .t{height:8px;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden}.sb .t i{display:block;height:100%;background:var(--g)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 14px;border-top:1px solid var(--line);padding-top:20px}.filters button{min-height:34px;font-size:14px}.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rv{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.rv.w{border-left-color:var(--red)}.rv.c{border-left-color:var(--ok)}.rv .meta{font-size:13px;color:var(--mut);margin-bottom:6px}
+.rv ol{margin:8px 0;padding:0;list-style:none;display:grid;gap:2px}.rv li{padding:4px 10px;border-radius:10px;font-size:15px}
+.rv li.ok{background:var(--okbg)}.rv li.bad{background:var(--redbg)}
+.rv details{font-size:15px;color:var(--mut)}.rv .ex{background:var(--soft);padding:10px 14px;border-radius:12px;font-size:15px}
+@media(max-width:800px){.homeg,.exam,.score{grid-template-columns:minmax(0,1fr)}.nav{position:static}}
+@media(max-width:600px){.sb{grid-template-columns:minmax(0,1fr) 4.5em}.sb .t{grid-column:1/-1;grid-row:2}.qt{font-size:17px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap"><h1>Bocconi Test Practice</h1><span>50 questions · 75 min</span></div></header>
+<main id="home"><div class="band"><div class="wrap homeg">
+ <aside class="box">
+  <label>Time limit<select id="sTime"><option value="75">75 min (official)</option><option value="60">60 min</option><option value="90">90 min</option><option value="0">Untimed</option></select></label>
+  <label>Scoring<select id="sPen"><option value="1">Official</option><option value="0">No penalty</option></select></label>
+  <label>Mode<select id="sMode"><option value="exam">Exam</option><option value="learn">Learn (instant feedback)</option></select></label>
+  <button class="pri" id="startNext">Start next test</button>
+  <p>+1 right, 0 blank, −0.2 wrong, −0.33 wrong on 3-option questions.</p>
+ </aside>
+ <div>
+  <h2>Tests</h2><div class="scroll"><table><thead><tr><th>Test</th><th class="n">Best</th><th class="n hide-s">Attempts</th><th></th></tr></thead><tbody id="tests"></tbody></table></div>
+  <h2 style="margin-top:32px">History</h2><div id="hist"></div>
+  <p class="note" style="margin-top:20px">Unofficial practice. Not affiliated with Università Bocconi.</p>
+ </div>
+</div></div></main>
+
+<main id="exam" hidden>
+ <div class="ebar"><b id="eT"></b><span class="pill" id="eSec"></span><span class="sp"></span><span class="timer" id="clock"></span><button id="quit">Exit</button><button class="pri" id="submit">Submit test</button></div>
+ <div class="band"><div class="wrap exam">
+  <div><div id="psg"></div><div class="qn" id="qn"></div><p class="qt" id="qt"></p><div class="opts" id="opts"></div><div id="lx"></div>
+   <div class="ctrl"><button id="prev">← Previous</button><button id="next" class="pri">Next →</button><button id="clr">Clear answer</button><button id="flag">Flag</button></div></div>
+  <aside class="nav"><h3 id="ans"></h3><div class="grid" id="grid"></div><p class="note">Dot = flagged. Blank answers score 0.</p></aside>
+ </div></div>
+</main>
+
+<main id="res" hidden>
+ <section class="band"><div class="wrap">
+  <p class="qn" id="rT"></p>
+  <div class="score"><div class="big" id="rS"></div><div><h2 id="rH"></h2><p class="lede" id="rL" style="margin:10px 0 18px"></p><div class="sbars" id="rB"></div></div></div>
+  <div class="ctrl"><button class="pri" id="again">Retake this test</button><button id="nextT">Next test</button><button id="home2">All tests</button></div>
+  <div class="filters" id="flt"></div><div id="rv"></div>
+ </div></section>
+</main>
+<div id="modal"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let R;const seed=s=>{let a=(s*2654435761)>>>0;R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[Math.floor(R()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}return d==1?''+n:n+'/'+d};
+const r2=x=>Math.round(x*100)/100;
+const num=x=>{x=r2(x);return(x<0?'−'+Math.abs(x):''+x)};
+const fact=n=>n<2?1:n*fact(n-1);
+const M='Mathematics',L='Logic',RC='Reading comprehension',CT='Critical thinking';
+const SEC=[M,L,RC,CT];
+function mk(s,q,ans,dis,e,f=num){
+ const o=[f(ans)],seen=new Set(o);
+ for(const d of dis){const v=f(d);if(!seen.has(v)&&o.length<5){seen.add(v);o.push(v)}}
+ let k=1;while(o.length<5&&typeof ans=='number'){const v=f(ans+(k%2?1:-1)*Math.ceil(k/2));if(!seen.has(v)){seen.add(v);o.push(v)}k++}
+ const sh=shuf(o);return{s,q,o:sh,a:sh.indexOf(o[0]),e}
+}
+const fixed=(s,it,p)=>{const sh=shuf(s==CT?it.o.slice(0,3):it.o);return{s,q:it.q,o:sh,a:sh.indexOf(it.o[0]),e:it.e,p}};
+
+/* ---------- Mathematics generators ---------- */
+const MG=[
+()=>{const a=pk([10,20,25,30,40,50]),b=pk([10,20,25,30,40,50]),n=((1+a/100)*(1-b/100)-1)*100,f=x=>(r2(x)>0?'+':'')+num(x)+'%';
+ return mk(M,`The price of a product rises by ${a}% and then falls by ${b}%. What is the overall percentage change in price?`,n,[a-b,b-a,(a-b)+a*b/100,-a*b/100],
+ `Percentage changes multiply, they do not add. Final price = P × ${1+a/100} × ${r2(1-b/100)} = ${r2((1+a/100)*(1-b/100))}P, so the change is ${f(n)}. Answering ${f(a-b)} is the classic trap of simply subtracting the percentages.`,f)},
+()=>{const x=ri(4,12),y=ri(1,x-1),S=x+y,D=x-y;
+ return mk(M,`If x + y = ${S} and x − y = ${D}, what is x² − y²?`,S*D,[S*S-D*D,S+D,x*y,S*S,(S*S+D*D)/2],
+ `Use the identity x² − y² = (x + y)(x − y) = ${S} × ${D} = ${S*D}. No need to solve for x and y (which are ${x} and ${y}).`)},
+()=>{let r1=0;while(!r1)r1=ri(-6,6);const r2_=ri(1,7),b=-(r1+r2_),c=r1*r2_,S=r1+r2_,P=c,ans=S*S-2*P;
+ const poly=`x² ${b==0?'':(b<0?'− ':'+ ')+(Math.abs(b)==1?'':Math.abs(b))+'x '}${c<0?'−':'+'} ${Math.abs(c)} = 0`;
+ return mk(M,`Let x₁ and x₂ be the roots of ${poly}. What is x₁² + x₂²?`,ans,[S*S,S*S+2*P,S*S-P,-ans,2*P],
+ `By Vieta's formulas x₁ + x₂ = ${S} and x₁x₂ = ${P}. Then x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = ${S*S} − (${2*P}) = ${ans}. (The roots are ${r1} and ${r2_}.)`)},
+()=>{const p=pk([2,3]),k=pk([2,3]),B=p**k,a=ri(1,5),b=ri(2,4),ans=k*b-a;
+ return mk(M,`Solve for x: ${p}<sup>x+${a}</sup> = ${B}<sup>${b}</sup>`,ans,[b-a,k*b+a,k+b-a,k*b],
+ `Write both sides in base ${p}: ${B} = ${p}<sup>${k}</sup>, so ${B}<sup>${b}</sup> = ${p}<sup>${k*b}</sup>. Equal bases ⇒ equal exponents: x + ${a} = ${k*b}, so x = ${ans}.`)},
+()=>{const [b,x,y,n]=pk([[6,4,9,2],[6,2,18,2],[10,4,25,2],[10,20,50,3],[12,8,18,2],[15,9,25,2],[15,5,45,2],[10,8,125,3]]);
+ return mk(M,`What is the value of log<sub>${b}</sub>${x} + log<sub>${b}</sub>${y}?`,n,[n+1,n-1,4,n/2],
+ `log<sub>${b}</sub>${x} + log<sub>${b}</sub>${y} = log<sub>${b}</sub>(${x}·${y}) = log<sub>${b}</sub>${x*y}. Since ${b}<sup>${n}</sup> = ${x*y}, the value is ${n}.`)},
+()=>{const r=ri(3,7),bl=ri(2,6),n=r+bl;
+ return mk(M,`A bag contains ${r} red and ${bl} blue balls. Two balls are drawn at random without replacement. What is the probability that both are red?`,fr(r*(r-1),n*(n-1)),[fr(r*r,n*n),fr(r,n),fr(r-1,n-1),fr(r*(r-1),n*n),fr(2*r,n)],
+ `P(first red) = ${r}/${n}; after removing one red ball, P(second red) = ${r-1}/${n-1}. Multiply: ${r}/${n} × ${r-1}/${n-1} = ${fr(r*(r-1),n*(n-1))}. Using ${fr(r*r,n*n)} would assume replacement.`,String)},
+()=>{const a=ri(2,9),d=ri(2,7),n=pk([10,12,15,20]),a3=a+2*d,a7=a+6*d,S=n*(2*a+(n-1)*d)/2,an=a+(n-1)*d;
+ return mk(M,`In an arithmetic sequence the 3rd term is ${a3} and the 7th term is ${a7}. What is the sum of the first ${n} terms?`,S,[S+n*d,an,n*(a+n*d),S-a,n*a3],
+ `From a₇ − a₃ = 4d: 4d = ${a7-a3}, so d = ${d} and a₁ = ${a3} − 2·${d} = ${a}. Then S<sub>${n}</sub> = n/2·(2a₁ + (n−1)d) = ${n}/2 · (${2*a} + ${(n-1)*d}) = ${S}.`)},
+()=>{const k=ri(2,6),s=2*k,K=k*k,f=x=>x;
+ return mk(M,`A circle is inscribed in a square of side ${s}. What is the area of the region inside the square but outside the circle?`,`${K}(4 − π)`,[`${2*K}(4 − π)`,`${4*K}(4 − π)`,`${K}(π − 2)`,`${4*K} − ${2*k}π`,`${K}(2 − π/2)`],
+ `The circle's diameter equals the side, so r = ${k}. Square area = ${s}² = ${4*K}; circle area = π·${k}² = ${K}π. Difference = ${4*K} − ${K}π = ${K}(4 − π).`,f)},
+()=>{const n=ri(4,9),A=ri(12,30),B=A+ri(1,4),x=B*(n+1)-n*A;
+ return mk(M,`The average of ${n} numbers is ${A}. When one more number is added, the average becomes ${B}. What number was added?`,x,[B,n*(B-A),x-B+A,x+B-A,B+A],
+ `Sum before = ${n} × ${A} = ${n*A}. Sum after = ${n+1} × ${B} = ${B*(n+1)}. Added number = ${B*(n+1)} − ${n*A} = ${x}. Note it must exceed the new average because it pulled the average up by ${B-A} across ${n+1} numbers.`)},
+()=>{const a=ri(-5,8),b=ri(2,7),st=R()<.5,ans=st?2*b-1:2*b+1;
+ return mk(M,`How many integers x satisfy |x ${a<0?'+ '+(-a):'− '+a}| ${st?'<':'≤'} ${b}?`,ans,[2*b,st?2*b+1:2*b-1,b,2*b+2],
+ `|x − (${a})| ${st?'<':'≤'} ${b} means ${a-b} ${st?'<':'≤'} x ${st?'<':'≤'} ${a+b}. The integers from ${st?a-b+1:a-b} to ${st?a+b-1:a+b} number ${ans}.`)},
+()=>{const p=ri(2,5),q=ri(-6,6),r=ri(1,5),c=ri(2,4),fg=p*(c*c-r)+q,gf=(p*c+q)**2-r;
+ return mk(M,`Let f(x) = ${p}x ${q<0?'− '+(-q):'+ '+q} and g(x) = x² − ${r}. What is f(g(${c}))?`,fg,[gf,p*c*c+q,p*c*c-r,(p*c+q)*(c*c-r)],
+ `Work from the inside out: g(${c}) = ${c*c} − ${r} = ${c*c-r}. Then f(${c*c-r}) = ${p}·${c*c-r} ${q<0?'− '+(-q):'+ '+q} = ${fg}. Computing g(f(${c})) = ${gf} reverses the order of composition.`)},
+()=>{const p=ri(2,5),q=p+ri(1,4),m=ri(3,9),D=(q-p)*m,T=(p+q)*m;
+ return mk(M,`In a class the ratio of boys to girls is ${p} : ${q}. There are ${D} more girls than boys. How many students are in the class?`,T,[q*m,D*(p+q),T+D,p*m,T-m],
+ `Let boys = ${p}k and girls = ${q}k. Then ${q}k − ${p}k = ${D} ⇒ k = ${m}. Total = ${p+q}k = ${T}.`)},
+()=>{const [a,b]=pk([[60,40],[30,60],[20,30],[40,60],[45,90],[50,75],[24,8],[60,90]]),h=2*a*b/(a+b);
+ return mk(M,`A car travels from A to B at ${a} km/h and returns along the same road at ${b} km/h. What is its average speed for the round trip?`,h,[(a+b)/2,Math.abs(a-b),h+4,h-4],
+ `Average speed = total distance / total time. With one-way distance d: time = d/${a} + d/${b}, so v = 2d / (d/${a} + d/${b}) = 2·${a}·${b}/(${a}+${b}) = ${num(h)} km/h. The arithmetic mean ${num((a+b)/2)} is wrong because the car spends more time at the lower speed.`,x=>num(x)+' km/h')},
+()=>{const P=pk([200,400,500,800,1000]),r=pk([5,10,20]),n=2,A=P*(1+r/100)**n;
+ return mk(M,`€${P} is invested at ${r}% annual interest, compounded yearly. How much is in the account after ${n} years?`,A,[P*(1+n*r/100),P*(1+r/100),P*r*n/100,A+P*r/100],
+ `Compound interest: A = P(1 + r)ⁿ = ${P} × ${1+r/100}² = €${num(A)}. Simple interest would give €${num(P*(1+n*r/100))}; the difference is the interest earned on the first year's interest.`,x=>'€'+num(x))}
+];
+
+/* ---------- Logic generators ---------- */
+const LG=[
+()=>{const t=ri(0,2);let s,ans,e;
+ if(t==0){const a=ri(1,9),d=ri(1,4),k=ri(1,3);s=[a];let dd=d;for(let i=0;i<5;i++){s.push(s[i]+dd);dd+=k}ans=s.pop();e=`The differences grow by ${k}: ${s.slice(1).map((v,i)=>v-s[i]).join(', ')}, so the next difference is ${ans-s[4]} and the next term is ${ans}.`}
+ else if(t==1){const a=ri(1,4),m=pk([2,3]),c=pk([1,-1,2]);s=[a];for(let i=0;i<5;i++)s.push(s[i]*m+c);ans=s.pop();e=`Each term is the previous one × ${m} ${c<0?'− '+(-c):'+ '+c}. ${s[4]} × ${m} ${c<0?'− '+(-c):'+ '+c} = ${ans}.`}
+ else{const a=ri(1,9),d=ri(2,5),b=ri(20,40),f=ri(2,4);s=[];for(let i=0;i<3;i++){s.push(a+i*d);s.push(b-i*f)}ans=s.pop();e=`Two interleaved sequences: odd positions ${a}, ${a+d}, ${a+2*d} (+${d}) and even positions ${b}, ${b-f}, … (−${f}). The 6th term is ${b} − 2·${f} = ${ans}.`}
+ return mk(L,`What number comes next? ${s.join(', ')}, ?`,ans,[ans+1,ans-2,ans+3,2*s[4]-s[3]],e)},
+()=>{const [a,b]=pk([[3,6],[4,12],[6,12],[10,15],[12,24],[20,30],[5,20],[6,3]]),t=a*b/(a+b);
+ return mk(L,`Anna can paint a fence in ${a} hours; Marco can paint the same fence in ${b} hours. Working together at their usual rates, how long will it take them?`,t,[(a+b)/2,Math.abs(a-b),Math.min(a,b)/2+1,t+1],
+ `Rates add: 1/${a} + 1/${b} = ${fr(a+b,a*b)} of the fence per hour, so the time is ${fr(a*b,a+b)} = ${num(t)} hours. A sanity check: together they must be faster than the faster person alone (${Math.min(a,b)} h).`,x=>num(x)+' h')},
+()=>{let s,k,n,m;do{s=ri(4,14);k=ri(3,6);n=ri(2,20);m=(k*s+n)/(s+n)}while(!Number.isInteger(m)||m<2||m>=k);
+ return mk(L,`A father is ${k} times as old as his son. In ${n} years he will be ${m} times as old as his son. How old is the son now?`,s,[s+n,k*s,n,s*2],
+ `Let the son be x: ${k}x + ${n} = ${m}(x + ${n}) ⇒ ${k-m}x = ${m*n-n} ⇒ x = ${s}. Check: father ${k*s}, in ${n} years ${k*s+n} = ${m} × ${s+n}.`)},
+()=>{const h=ri(1,11),m=pk([10,15,20,25,35,40,50]);let a=Math.abs(30*h-5.5*m);if(a>180)a=360-a;let w=Math.abs(30*h-6*m);if(w>180)w=360-w;
+ return mk(L,`What is the smaller angle between the hour and minute hands of a clock at ${h}:${String(m).padStart(2,'0')}?`,a,[w,360-a,a+15,Math.abs(30*h-m)],
+ `The minute hand is at 6°·${m} = ${6*m}°. The hour hand moves 0.5° per minute: 30°·${h} + 0.5°·${m} = ${30*h+m/2}°. The difference is ${Math.abs(30*h+m/2-6*m)}°${Math.abs(30*h+m/2-6*m)>180?', and the smaller angle is 360° minus that':''} = ${num(a)}°. Forgetting the hour hand's drift gives ${num(w)}°.`,x=>num(x)+'°')},
+()=>{const D=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],i=ri(0,6),N=ri(40,400),j=(i+N)%7;
+ return mk(L,`Today is ${D[i]}. What day of the week will it be ${N} days from today?`,D[j],shuf(D.filter((_,x)=>x!=j)),
+ `Weeks repeat every 7 days, so only the remainder matters: ${N} = 7 × ${Math.floor(N/7)} + ${N%7}. Moving ${N%7} day${N%7==1?'':'s'} forward from ${D[i]} gives ${D[j]}.`,String)},
+()=>{const n=ri(6,12),tw=R()<.5,ans=tw?n*(n-1):n*(n-1)/2;
+ return mk(L,`In a league of ${n} teams, each team plays every other team ${tw?'twice (home and away)':'exactly once'}. How many matches are played in total?`,ans,[tw?ans/2:ans*2,n*n,n*(n+1)/2,(n-1)*(n-1)],
+ `Each pair of teams is counted once: C(${n},2) = ${n}·${n-1}/2 = ${n*(n-1)/2} pairs${tw?', and each pair meets twice, giving '+ans:''}.`)},
+()=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',s=ri(0,3),i0=ri(1,2);let p=s,t=[A[p]];for(let i=0;i<4;i++){p+=i0+i;t.push(A[p])}const nx=p+i0+4;
+ return mk(L,`Which letter comes next? ${t.join(', ')}, ?`,A[nx],[A[nx-1],A[nx+1],A[nx-2],A[nx+2]],
+ `The gaps between letters increase by one: +${i0}, +${i0+1}, +${i0+2}, +${i0+3}. The next gap is +${i0+4}, so after ${A[p]} comes ${A[nx]}.`,String)},
+()=>{const n=ri(4,6),ans=2*fact(n-1);
+ return mk(L,`${n} friends, including Alessia and Bruno, sit in a row of ${n} chairs. In how many ways can they sit if Alessia and Bruno must sit next to each other?`,ans,[fact(n),fact(n-1),fact(n)-ans,2*fact(n),ans/2*(n-1)],
+ `Glue Alessia and Bruno into one block: now there are ${n-1} units, arranged in ${n-1}! = ${fact(n-1)} ways. Inside the block they can swap (×2). Total = 2 × ${fact(n-1)} = ${ans}.`)}
+];
+
+/* ---------- Fixed logic bank ---------- */
+const LF=[
+{q:'All managers in the firm are economists. Some economists in the firm speak Mandarin. Which statement must be true?',o:['None of the other statements must be true','Some managers speak Mandarin','No manager speaks Mandarin','All economists are managers','Some Mandarin speakers are managers'],e:'The Mandarin-speaking economists might all be non-managers, or some might be managers — the premises do not decide it. "All economists are managers" reverses the first premise. Nothing listed is forced, so the answer is "none must be true".'},
+{q:'"If it rains, the match is cancelled." Which of the following is logically equivalent?',o:['If the match is not cancelled, it did not rain','If the match is cancelled, it rained','If it does not rain, the match is not cancelled','It rains only if the match is not cancelled','The match is cancelled if and only if it rains'],e:'"If P then Q" is equivalent only to its contrapositive "if not Q then not P". The converse (Q ⇒ P) and the inverse (not P ⇒ not Q) are common traps: the match could be cancelled for other reasons.'},
+{q:'What is the negation of "Every student passed at least one exam"?',o:['At least one student failed every exam','Every student failed at least one exam','No student passed any exam','At least one student passed every exam','Some students passed some exams'],e:'Negate "for all students, there exists a passed exam" → "there exists a student for whom, for all exams, not passed": at least one student passed no exam, i.e. failed every exam.'},
+{q:'Five runners finish a race. Luca finishes before Sara but after Paolo. Giulia finishes after Sara. Marta finishes immediately after Paolo. Who finishes third?',o:['Luca','Sara','Marta','Paolo','Giulia'],e:'Paolo < Luca < Sara < Giulia, and Marta comes right after Paolo. So the order is Paolo, Marta, Luca, Sara, Giulia. Third is Luca.'},
+{q:'On an island, knights always tell the truth and knaves always lie. A says: "B is a knave." B says: "A and I are the same type." What are A and B?',o:['A is a knight, B is a knave','Both are knights','Both are knaves','A is a knave, B is a knight','It cannot be determined'],e:'If B were a knight, A and B would be the same (both knights), but then A\'s claim "B is a knave" would be false — contradiction. So B is a knave, B\'s statement is false, so A is a different type: a knight. A\'s statement is then true, consistent.'},
+{q:'Having a passport is a necessary condition for boarding an international flight. Which statement follows?',o:['Anyone who boarded an international flight had a passport','Anyone with a passport can board an international flight','Without a ticket you can still board if you have a passport','Having a passport is sufficient to board','Nobody without a passport travels abroad by any means'],e:'"A is necessary for B" means B ⇒ A: boarding implies having a passport. It does not say a passport is enough (sufficient), and says nothing about other means of travel.'},
+{q:'In a group of 40 students, 25 study French, 18 study German and 7 study neither. How many study both languages?',o:['10','8','11','3','15'],e:'Students studying at least one language = 40 − 7 = 33. By inclusion–exclusion: 25 + 18 − both = 33 ⇒ both = 10.'},
+{q:'A code uses 3 different digits chosen from 1–5, in order. How many codes are possible?',o:['60','125','10','15','120'],e:'Order matters and digits cannot repeat: 5 × 4 × 3 = 60 permutations. 125 allows repeats; 10 = C(5,3) ignores order.'},
+{q:'Which conclusion follows? "No investor who reads the report is surprised. Some investors were surprised."',o:['Some investors did not read the report','All investors read the report','Some investors who read the report were surprised','No investor read the report','Investors who did not read the report were surprised'],e:'The surprised investors cannot be readers (readers are never surprised), so at least those investors did not read the report. We cannot conclude that nobody read it, or that all non-readers were surprised.'},
+{q:'A shelf holds red, green and blue books. There are twice as many red as green books and 5 fewer blue than red. In total there are 30 books. How many are green?',o:['7','10','14','9','8'],e:'Green = g, red = 2g, blue = 2g − 5. Sum: 5g − 5 = 30 ⇒ g = 7.'},
+{q:'"Only members can vote." Which situation contradicts this statement?',o:['A non-member votes','A member does not vote','All members vote','No one votes','A member votes twice'],e:'"Only members can vote" means voting ⇒ member. The only contradiction is someone voting without being a member. Members choosing not to vote is fully compatible.'},
+{q:'Three boxes are labelled "Apples", "Oranges" and "Mixed", and every label is wrong. You may take one fruit from one box. From which box should you draw to relabel all three correctly?',o:['The box labelled "Mixed"','The box labelled "Apples"','The box labelled "Oranges"','Any box works','It is impossible with one draw'],e:'The "Mixed" box is not mixed, so it holds only one fruit type — a single draw identifies it. Say it is apples; then the "Oranges" box (not oranges, not apples now) is Mixed, and the "Apples" box holds oranges.'},
+{q:'If some A are B and all B are C, which statement must be true?',o:['Some A are C','All A are C','All C are A','No A is C','Some C are not A'],e:'The A\'s that are B are also C (since all B are C). So at least some A are C. Nothing forces all A to be C.'},
+{q:'In a tournament each match produces one winner and losers are eliminated. If 64 players enter, how many matches are played until a champion is decided?',o:['63','64','32','6','127'],e:'Every match eliminates exactly one player, and 63 players must be eliminated to leave one champion. So 63 matches — no need to sum rounds (32 + 16 + 8 + 4 + 2 + 1 = 63).'}
+];
+
+/* ---------- Reading comprehension ---------- */
+const RP=[
+{p:['When shoppers are shown a high "original" price next to a discounted one, they tend to judge the discounted price as a bargain, even when the original price was never actually charged. Psychologists call this anchoring: an initial number, however arbitrary, pulls later estimates towards it.','Anchoring is remarkably robust. In laboratory experiments, participants who first wrote down the last two digits of their national identification number were then asked how much they would pay for ordinary goods. Those with higher digits offered substantially more, despite the obvious irrelevance of the number. Expertise offers only partial protection: experienced estate agents valuing a house were influenced by the listing price they had been shown, though most of them denied it.','Regulators in several countries have responded by restricting "reference pricing", requiring that a quoted original price must have been charged for a meaningful period. Critics reply that such rules treat consumers as incapable of judgment. Supporters answer that the evidence suggests precisely that, at least where numbers are concerned.'],
+ qs:[{q:'According to the passage, what does the experiment with identification numbers show?',o:['Irrelevant numbers can influence how much people are willing to pay','People with higher identification numbers are wealthier','Participants deliberately inflated their offers','Anchoring disappears when the anchor is obviously irrelevant','Prices for ordinary goods are usually overestimated'],e:'The point of the experiment is that a clearly irrelevant number still shifted offers upward. The passage stresses "the obvious irrelevance of the number", so anchoring does not disappear.'},
+ {q:'What does the passage imply about experts?',o:['They are influenced by anchors, often without realising it','They are immune to anchoring effects','They are more affected by anchors than novices','They always rely on listing prices deliberately','They were not included in any experiment'],e:'"Expertise offers only partial protection" and the estate agents "were influenced… though most of them denied it" — influenced, and largely unaware.'},
+ {q:'How do supporters of reference-pricing rules respond to critics?',o:['They argue the evidence shows consumers are poor judges of numerical information','They argue consumers prefer fewer discounts','They claim regulation lowers prices','They concede that the rules are paternalistic and unjustified','They claim anchoring only affects estate agents'],e:'Critics say the rules treat consumers as incapable of judgment; supporters answer "the evidence suggests precisely that, at least where numbers are concerned".'}]},
+{p:['Over the past four decades, most advanced economies have granted their central banks formal independence from elected governments. The rationale is a problem of credibility: politicians facing an election have an incentive to stimulate the economy with loose monetary policy, accepting higher inflation later in exchange for growth now. Because markets and wage-setters anticipate this, inflation expectations rise, and the economy ends up with higher inflation but no lasting gain in output.','Delegating monetary policy to an independent body with a clear mandate is intended to break this cycle. The evidence is broadly supportive: countries with more independent central banks experienced lower average inflation in the 1980s and 1990s, without measurably slower growth. Yet correlation is not proof. Countries whose citizens strongly dislike inflation may be both more likely to create independent central banks and more likely to keep inflation low by other means.','More recently, independence has faced a different challenge. When central banks buy vast quantities of government bonds, their decisions have large effects on public finances and on the distribution of wealth, which some argue should be decided by elected officials.'],
+ qs:[{q:'According to the passage, why might a government without an independent central bank end up with higher inflation?',o:['Because expectations of future loose policy push inflation up without a lasting output gain','Because elected officials do not understand monetary policy','Because independent central banks print less money by law','Because wage-setters always demand fixed wage increases','Because growth is always higher before elections'],e:'The first paragraph describes the credibility problem: anticipated stimulus raises inflation expectations, leading to "higher inflation but no lasting gain in output".'},
+ {q:'The author mentions countries whose citizens strongly dislike inflation in order to:',o:['Show that a third factor might explain the correlation','Prove that independence causes low inflation','Argue that central banks should be abolished','Explain why bond purchases are controversial','Show that growth is unaffected by inflation'],e:'Right after "correlation is not proof", the author offers a confounding factor — public aversion to inflation — that could cause both independence and low inflation.'},
+ {q:'The "different challenge" in the final paragraph is that:',o:['Large bond purchases have distributional and fiscal effects that may require democratic legitimacy','Central banks have lost their ability to control inflation','Governments have reversed central bank independence','Inflation has become impossible to measure','Bond markets have collapsed'],e:'The final paragraph says bond buying affects public finances and wealth distribution, "which some argue should be decided by elected officials" — a legitimacy issue.'}]},
+{p:['For most of the twentieth century, economists expected that cheaper communication would make cities less important. If information could travel instantly, why pay high rents to be near other people? The opposite happened: the largest cities grew richer, and wages for similar workers rose with city size.','The explanation most researchers favour is that some knowledge is hard to transmit at a distance. Tacit skills, unexpected encounters and the rapid testing of ideas seem to benefit from physical proximity. Studies of patent citations find that inventors are more likely to cite other inventors in the same metropolitan area, even after controlling for the concentration of firms in that industry.','The spread of remote work after 2020 has renewed the old prediction. Early evidence is mixed. Fully remote employees report higher satisfaction and save commuting time, but some firms observe that junior staff learn more slowly when they rarely see senior colleagues. Hybrid arrangements may capture part of both benefits, though it is too early to say whether they will alter the long-run geography of economic activity.'],
+ qs:[{q:'What was the twentieth-century prediction described in the passage?',o:['Cheaper communication would reduce the economic importance of cities','Large cities would become poorer than small towns','Rents would fall in all cities','Remote work would become universal','Wages would become identical across regions'],e:'The first paragraph states economists expected cheaper communication "would make cities less important".'},
+ {q:'Why does the passage mention patent citations?',o:['As evidence that knowledge spreads more easily among nearby people','To show that inventors prefer large firms','To prove that remote work reduces innovation','To show that industries are evenly distributed','As evidence that patents are rarely cited'],e:'Inventors cite local inventors more, "even after controlling for the concentration of firms" — supporting the idea that proximity helps knowledge flow.'},
+ {q:"Which statement best reflects the author's view of remote work?",o:['Its long-term effect on where economic activity happens is still uncertain','It will clearly make cities obsolete','It harms all workers equally','It has already reversed urban wage premiums','It is preferred by firms over hybrid work'],e:'The author calls the evidence "mixed" and says "it is too early to say" whether hybrid work will change long-run geography.'}]},
+{p:['In fifteenth-century Florence, the Medici bank grew into one of the most powerful financial institutions in Europe. Its success rested less on lending money at interest — formally condemned by the Church — than on the bill of exchange. A merchant in Bruges could pay the bank in local currency and receive a document payable in Florence some months later in florins. Because the exchange rate built into the bill compensated the bank for the delay, profit was earned without an explicit interest charge.','The bank was organised as a network of partnerships. Each branch was a separate legal entity, with its local manager holding a share of the profits. This limited the damage that a failure in one city could cause to the others, but it also weakened central control. When the London and Bruges branches made large loans to rulers who could not repay, Florence struggled to rein them in.','Historians disagree about the bank\'s decline at the end of the century. Some emphasise the bad loans; others point to the family\'s increasing focus on politics rather than business.'],
+ qs:[{q:'How did the bill of exchange allow the Medici bank to earn a profit?',o:['The exchange rate built into the bill compensated the bank for the time delay','The bank charged an explicit interest rate on each bill','Merchants paid a fixed annual fee','The Church granted the bank an exemption','Bills could only be redeemed in Bruges'],e:'The passage says the exchange rate "compensated the bank for the delay, profit was earned without an explicit interest charge".'},
+ {q:'Which is a disadvantage of the partnership structure, according to the passage?',o:['Central management found it harder to control the branches','A failure in one branch automatically ruined all others','Local managers received no share of profits','Branches could not operate in different currencies','It required Church approval for every loan'],e:'The structure "weakened central control"; Florence "struggled to rein them in". It actually limited contagion between branches, so option B is the reverse.'},
+ {q:'The final paragraph suggests that the causes of the bank\'s decline are:',o:['Debated among historians','Fully explained by bad loans','Unknown because records were lost','Attributed only to the Church','Unrelated to the family\'s activities'],e:'"Historians disagree" and two competing explanations are given.'}]},
+{p:['Plastic recycling rates remain stubbornly low in most countries. Part of the problem is economic: virgin plastic, made from oil and gas, is often cheaper than recycled material, particularly when energy prices fall. Recycled plastic must also be sorted by polymer type and cleaned, and each cycle of mechanical recycling degrades its quality, so a bottle rarely becomes another bottle more than a few times.','Some governments have therefore shifted attention from recycling to "extended producer responsibility" schemes, under which manufacturers pay fees based on the packaging they put on the market. The fees are designed to rise for materials that are hard to recycle, giving producers a reason to redesign products rather than simply to fund waste collection.','Such schemes are not without difficulties. If fees are set too low, producers may treat them as a minor cost of doing business; if set too high, they may be passed on entirely to consumers. Their effectiveness, the author suggests, depends less on their existence than on their design.'],
+ qs:[{q:'According to the passage, why is recycled plastic often uncompetitive?',o:['Virgin plastic is frequently cheaper, especially when energy prices are low','Consumers refuse to buy recycled products','Recycled plastic cannot be sorted by polymer','Governments ban recycled plastic in packaging','Recycling improves the quality of plastic too much'],e:'"Virgin plastic… is often cheaper than recycled material, particularly when energy prices fall."'},
+ {q:'What is the main purpose of varying fees by material in producer-responsibility schemes?',o:['To encourage producers to redesign packaging so it is easier to recycle','To raise government revenue for unrelated spending','To ban all plastic packaging','To reduce the cost of virgin plastic','To make consumers sort waste correctly'],e:'Higher fees for hard-to-recycle materials give producers "a reason to redesign products rather than simply to fund waste collection".'},
+ {q:'Which statement would the author most likely agree with?',o:['A poorly designed fee scheme may achieve little','Producer-responsibility schemes always succeed','Recycling should be abandoned altogether','Fees should be as high as possible','Consumers never bear any of the cost'],e:'The closing sentence: effectiveness "depends less on their existence than on their design" — both too low and too high fees cause problems.'}]}
+];
+
+/* ---------- Critical thinking ---------- */
+const CTB=[
+{q:'"Since the city introduced bike lanes on Via Roma, cycling accidents there have fallen by 30%. Therefore bike lanes make cycling safer." Which assumption does the argument rely on?',o:['The fall in accidents was not caused mainly by some other change on Via Roma','Cyclists prefer bike lanes','Bike lanes are cheap to build','Car traffic increased on Via Roma','All cities should build bike lanes'],e:'The argument infers causation from a before/after change. It assumes no other factor (e.g. fewer cyclists, a new speed limit) explains the drop. The other options are irrelevant or would weaken it.'},
+{q:'"Students who eat breakfast obtain higher grades. Therefore schools should provide free breakfast to raise grades." Which statement most weakens the argument?',o:['Students who eat breakfast tend to come from families that also help more with homework','Many students skip breakfast','Free breakfast programmes are popular with parents','Grades have risen over the last decade','Some students prefer lunch to breakfast'],e:'If breakfast-eaters differ systematically (family support), the correlation may not be causal, so providing breakfast may not raise grades. This is a confounding variable.'},
+{q:'"Our new advertising campaign has been a success: sales rose 12% in the quarter after it launched." Which statement, if true, most strengthens this conclusion?',o:['Sales in regions where the campaign did not run stayed flat over the same period','The campaign won a design award','The competitor\'s sales also rose 12%','The quarter included a major holiday season','The campaign cost more than expected'],e:'A control group (regions without the campaign) that did not grow isolates the campaign\'s effect. A competitor rising equally or a holiday season would suggest another cause.'},
+{q:'"All successful entrepreneurs take risks. Giorgia takes risks. Therefore Giorgia will be a successful entrepreneur." What is the flaw?',o:['It treats a necessary condition for success as if it were sufficient','It assumes Giorgia is not an entrepreneur','It relies on a biased sample of entrepreneurs','It confuses correlation with causation over time','It uses an emotional appeal'],e:'"Successful ⇒ takes risks" does not imply "takes risks ⇒ successful". This is affirming the consequent: risk-taking is necessary, not sufficient.'},
+{q:'"A survey of readers of a luxury travel magazine found that 80% plan an overseas holiday this year. Thus most Italians plan an overseas holiday." The main weakness is that:',o:['The sample is not representative of the population','The survey was conducted this year','80% is not a majority','Overseas holidays are expensive','Travel magazines are not reliable sources'],e:'Readers of a luxury travel magazine are far more likely to travel than the average Italian — an unrepresentative (biased) sample cannot support a general conclusion.'},
+{q:'"Unemployment is lower in countries with higher minimum wages. So raising the minimum wage reduces unemployment." Which is the best objection?',o:['Richer, more productive economies may afford both higher minimum wages and lower unemployment','Minimum wages vary across countries','Some countries have no minimum wage','Unemployment is measured differently in some countries, but only slightly','Raising wages is popular with voters'],e:'A third factor (productivity/wealth) could cause both, so the cross-country correlation does not show that raising the wage causes lower unemployment.'},
+{q:'"If the government cuts taxes, consumption will rise. Consumption rose last year. So the government must have cut taxes." The reasoning is flawed because:',o:['Consumption could have risen for other reasons','Tax cuts never increase consumption','It assumes consumption fell the year before','It confuses taxes with spending','It uses too small a sample'],e:'This is affirming the consequent: "tax cut ⇒ consumption rises" does not mean that rising consumption proves a tax cut. Other causes are possible.'},
+{q:'"Museum attendance fell after ticket prices rose, so the price rise caused the fall." Which statement, if true, most weakens the argument?',o:['At the same time, the museum\'s most famous gallery was closed for renovation','Ticket prices are higher at other museums','Most visitors are tourists','Attendance had been rising for five years before','The museum increased advertising'],e:'A simultaneous closure of the main attraction offers an alternative explanation for the fall, weakening the claim that price was the cause.'},
+{q:'Which of the following best expresses the main conclusion? "Remote meetings save travel time and costs. However, studies show that creative problem-solving suffers without face-to-face interaction. Because our team\'s work depends on creative problem-solving, we should keep meeting in person at least once a week."',o:['The team should meet in person at least once a week','Remote meetings save travel time and costs','Creative problem-solving suffers in remote meetings','Studies on remote work are unreliable','The team\'s work depends on creativity'],e:'Everything else is a premise supporting the recommendation introduced by "we should". The main conclusion is the weekly in-person meeting.'},
+{q:'"Patients who took vitamin D supplements had fewer colds. Hence vitamin D prevents colds." Which assumption is required?',o:['The patients taking vitamin D did not differ in other relevant ways from those who did not','Vitamin D is cheap','Colds are caused by viruses','All patients took the same dose','Vitamin D has no side effects'],e:'For the causal claim to hold, the groups must be comparable; otherwise healthier lifestyles among supplement-takers could explain the result.'},
+{q:'"Either we cut costs or the company goes bankrupt. We will not let the company go bankrupt. So we must close the Turin factory." What is the main flaw?',o:['It assumes closing the Turin factory is the only way to cut costs','It assumes the company is profitable','It ignores the workers\' opinions','It contradicts itself','It uses an ambiguous term'],e:'Even granting "we must cut costs", the argument jumps to one specific measure, ignoring other ways of cutting costs — a false choice.'},
+{q:'"Every year, cities with more police officers report more crimes. Therefore police presence increases crime." Which best explains the data without accepting the conclusion?',o:['Cities with more crime hire more police, and more officers record more crimes','Police officers commit most crimes','Crime statistics are always invented','Small cities have no police','Crime falls every year'],e:'Reverse causation (crime → more police) and better recording explain the correlation without police causing crime.'},
+{q:'"Sales of umbrellas and of hot chocolate both rise in November. So umbrellas make people want hot chocolate." The error is:',o:['Ignoring a common cause, such as colder, wetter weather','Using a sample that is too small','Assuming November is a typical month','Attacking the person rather than the argument','Circular reasoning'],e:'Both rise because of the season (a common cause), not because one causes the other.'},
+{q:'"Prof. Bianchi\'s proposal for tax reform should be rejected, since she has never run a business." This argument:',o:['Attacks the person instead of evaluating the proposal','Relies on a statistical sample','Uses a valid deductive form','Assumes what it sets out to prove about taxes','Appeals to a relevant authority'],e:'This is an ad hominem: the merits of a proposal do not depend on the proposer\'s business experience.'},
+{q:'"A new drug reduced blood pressure in 90% of 20 volunteers. It should be approved immediately." Which is the strongest criticism?',o:['The sample is small and there is no control group','90% is too low','Volunteers are always honest','Blood pressure is hard to measure','Drugs should never be approved'],e:'Twenty volunteers without a placebo group cannot rule out chance, placebo effects or natural variation — the evidence is too weak for immediate approval.'},
+{q:'"Online shops have lower costs than physical shops. Therefore online prices are always lower." Which statement most weakens this?',o:['Online shops often spend heavily on delivery and returns, which can offset savings on rent','Physical shops have higher rents','Many consumers prefer online shopping','Online shops are open all day','Some physical shops also sell online'],e:'The argument relies on online shops having lower total costs; delivery and returns costs undermine that premise. "Always" is also very strong.'},
+{q:'"If interest rates rise, house prices fall. House prices have not fallen. Therefore interest rates have not risen." Is this argument valid?',o:['Yes — it correctly applies the contrapositive','No — it affirms the consequent','No — it denies the antecedent','No — it relies on an unrepresentative sample','Yes — but only if house prices rose'],e:'"Rates rise ⇒ prices fall"; "not prices fall" ⇒ "not rates rise" is modus tollens, a valid form. (Whether the first premise is true is a separate question.)'},
+{q:'"Firms that offer flexible hours have lower staff turnover. So offering flexible hours reduces turnover." Which statement strengthens the argument most?',o:['When firms introduced flexible hours, their turnover fell compared with similar firms that did not','Flexible hours are popular','Turnover is costly for firms','Some firms offer flexible hours only to managers','Turnover is higher in retail'],e:'A comparison of firms before and after the change, against similar firms, supports causation rather than mere correlation.'},
+{q:'"Most people who win the lottery bought a ticket on a Saturday. So buying on Saturday increases your chances." The best response is:',o:['Most tickets are bought on Saturdays, so most winners would be Saturday buyers anyway','Lotteries are random','Saturday is a weekend day','Some winners bought on Monday','Winning is unlikely on any day'],e:'This ignores the base rate: if most tickets are sold on Saturday, most winners will be Saturday buyers even if each ticket has the same chance.'},
+{q:'"We should not fund research on renewable energy because last year\'s project failed." The flaw is:',o:['Generalising from a single case','Appealing to tradition','Circular reasoning','Using a false analogy between two industries','Attacking the researchers personally'],e:'One failed project is insufficient evidence about the value of an entire field — a hasty generalisation.'}
+];
+
+const TESTS=30,N=50;
+function build(t){
+ seed(t*7919+13);const qs=[];
+ shuf(MG).slice(0,13).forEach(g=>qs.push(g()));
+ const lg=shuf(LG).slice(0,7).map(g=>g()),lf=shuf(LF).slice(0,6).map(i=>fixed(L,i));qs.push(...shuf([...lg,...lf]));
+ const ps=shuf(RP).slice(0,4);ps.forEach(p=>p.qs.forEach(i=>qs.push(fixed(RC,i,p.p))));
+ shuf(CTB).slice(0,12).forEach(i=>qs.push(fixed(CT,i)));
+ return qs;
+}
+
+/* ---------- storage ---------- */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let hist=LS.get('fifty.h',[]);const pref=LS.get('fifty.p',{});
+['sTime','sPen','sMode'].forEach(id=>{const el=$('#'+id);if(pref[id]&&[...el.options].some(o=>o.value==pref[id]))el.value=pref[id];el.onchange=()=>{pref[id]=el.value;LS.set('fifty.p',pref)}});
+
+/* ---------- home ---------- */
+const L5='ABCDE',pen=q=>q.o.length==3?0.33:0.2;
+function home(){
+ show('home');
+ const best={};hist.forEach(h=>{if(best[h.t]==null||h.score>best[h.t])best[h.t]=h.score});
+ const cnt={};hist.forEach(h=>cnt[h.t]=(cnt[h.t]||0)+1);
+ $('#tests').innerHTML=Array.from({length:TESTS},(_,i)=>{const t=i+1,b=best[t];
+  return`<tr><td>Test ${t}</td><td class="n">${b==null?'—':num(b)+' / 50'}</td><td class="n hide-s">${cnt[t]||0}</td><td class="n"><button class="tc" data-t="${t}">${b==null?'Start':'Retake'}</button></td></tr>`}).join('');
+ $('#hist').innerHTML=hist.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Test</th><th class="n">Score</th><th class="n">Right</th><th class="n">Wrong</th><th class="n">Blank</th><th class="n">Time</th></tr></thead><tbody>${hist.slice(0,15).map(h=>`<tr><td>${new Date(h.d).toLocaleDateString()}</td><td>Test ${h.t}</td><td class="n"><b>${num(h.score)}</b></td><td class="n">${h.c}</td><td class="n">${h.w}</td><td class="n">${h.b}</td><td class="n">${Math.round(h.used/60)} min</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No tests yet.</p>';
+}
+$('#tests').onclick=e=>{const b=e.target.closest('.tc');if(b)start(+b.dataset.t)};
+$('#startNext').onclick=()=>{const done=new Set(hist.map(h=>h.t));let t=1;while(done.has(t)&&t<TESTS)t++;start(t)};
+function show(v){document.querySelector('.top').hidden=v=='exam';['home','exam','res'].forEach(x=>$('#'+x).hidden=x!=v);scrollTo(0,0)}
+
+/* ---------- exam ---------- */
+let S=null,tick=null;
+function start(t){
+ S={t,qs:build(t),ans:Array(N).fill(-1),fl:Array(N).fill(false),cur:0,lim:+$('#sTime').value*60,pen:+$('#sPen').value,learn:$('#sMode').value=='learn',t0:Date.now(),lock:Array(N).fill(false)};
+ $('#eT').textContent='Test '+t;show('exam');render();clearInterval(tick);tick=setInterval(clock,500);clock();
+}
+function clock(){
+ const el=(Date.now()-S.t0)/1000;
+ if(!S.lim){$('#clock').textContent=fmt(el);return}
+ const left=Math.max(0,S.lim-el);$('#clock').textContent=fmt(left);$('#clock').classList.toggle('low',left<300);
+ if(left<=0)finish();
+}
+const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function render(){
+ const i=S.cur,q=S.qs[i];
+ $('#eSec').textContent=q.s;
+ $('#psg').innerHTML=q.p?`<div class="passage">${q.p.map(x=>`<p>${x}</p>`).join('')}</div>`:'';
+ $('#qn').textContent=`Question ${i+1} of ${N}`;$('#qt').innerHTML=q.q;
+ const shown=S.learn&&S.lock[i];
+ $('#opts').innerHTML=q.o.map((o,j)=>`<button class="opt${S.ans[i]==j?' sel':''}${shown&&j==q.a?' ok':''}${shown&&S.ans[i]==j&&j!=q.a?' bad':''}" data-j="${j}"${shown?' disabled style="opacity:1"':''}><i class="b">${L5[j]}</i><span>${o}</span></button>`).join('');
+ $('#lx').innerHTML=shown?`<div class="expl"><b>${S.ans[i]==q.a?'Correct.':'Answer: '+L5[q.a]+'.'}</b> ${q.e}</div>`:'';
+ $('#prev').disabled=i==0;$('#next').textContent=i==N-1?'Review & submit':'Next →';
+ $('#flag').textContent=S.fl[i]?'Unflag':'Flag';$('#clr').disabled=S.ans[i]<0||shown;
+ let g='',ls='';S.qs.forEach((x,k)=>{if(x.s!=ls){g+=`<div class="secl">${x.s}</div>`;ls=x.s}
+  const cls=[S.ans[k]>=0?(S.learn&&S.lock[k]?(S.ans[k]==x.a?'r':'x'):'a'):'',S.fl[k]?'fl':'',k==i?'cur':''].join(' ');
+  g+=`<button class="${cls}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`});
+ $('#grid').innerHTML=g;$('#ans').textContent=`${S.ans.filter(a=>a>=0).length} of ${N} answered`;
+}
+$('#opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const i=S.cur,j=+b.dataset.j;
+ if(S.learn){S.ans[i]=j;S.lock[i]=true}else S.ans[i]=S.ans[i]==j?-1:j;render()};
+$('#grid').onclick=e=>{const b=e.target.closest('button');if(b){S.cur=+b.dataset.k;render()}};
+$('#prev').onclick=()=>{if(S.cur>0){S.cur--;render()}};
+$('#next').onclick=()=>{if(S.cur<N-1){S.cur++;render();scrollTo(0,0)}else confirmSubmit()};
+$('#clr').onclick=()=>{S.ans[S.cur]=-1;render()};
+$('#flag').onclick=()=>{S.fl[S.cur]=!S.fl[S.cur];render()};
+$('#submit').onclick=()=>confirmSubmit();
+$('#quit').onclick=()=>modal('Leave this test?','Your answers will be lost and the attempt will not be saved.','Leave test',()=>{clearInterval(tick);S=null;home()});
+document.addEventListener('keydown',e=>{if($('#exam').hidden||$('#modal').innerHTML||/SELECT|INPUT/.test(e.target.tagName))return;
+ if(e.key=='ArrowRight')$('#next').click();else if(e.key=='ArrowLeft')$('#prev').click();else{const j='abcde'.indexOf(e.key.toLowerCase());if(j>=0&&!e.metaKey&&!e.ctrlKey)$('#opts').children[j]?.click()}});
+function confirmSubmit(){const un=S.ans.filter(a=>a<0).length,fl=S.fl.filter(Boolean).length;
+ modal('Submit test?',`${un} unanswered${fl?`, ${fl} flagged`:''}. Right +1, blank 0, wrong ${S.pen?'−0.2 (−0.33 on 3-option critical thinking)':'0'}.`,'Submit',finish)}
+function modal(t,p,ok,fn){$('#modal').innerHTML=`<div class="modal"><div role="dialog" aria-modal="true"><h2>${t}</h2><p>${p}</p><div class="ctrl"><button class="pri" id="mOk">${ok}</button><button id="mNo">Cancel</button></div></div></div>`;
+ $('#mOk').focus();$('#mOk').onclick=()=>{$('#modal').innerHTML='';fn()};$('#mNo').onclick=()=>$('#modal').innerHTML=''}
+
+/* ---------- results ---------- */
+let RS=null,filter='wrong';
+function finish(){
+ if(!S)return;clearInterval(tick);$('#modal').innerHTML='';
+ let c=0,w=0,b=0;const by={};SEC.forEach(s=>by[s]={c:0,n:0});
+ let ded=0;S.qs.forEach((q,i)=>{by[q.s].n++;if(S.ans[i]<0)b++;else if(S.ans[i]==q.a){c++;by[q.s].c++}else{w++;ded+=pen(q)*S.pen}});
+ const score=r2(c-ded),used=Math.round((Date.now()-S.t0)/1000);
+ hist.unshift({t:S.t,d:Date.now(),score,c,w,b,used,ans:S.ans,key:S.qs.map(q=>q.a),by});hist=hist.slice(0,60);LS.set('fifty.h',hist);
+ RS={...S,score,c,w,b,by,used,ded};S=null;filter=w?'wrong':'all';results();
+}
+function results(){
+ show('res');const r=RS;
+ $('#rT').textContent=`Test ${r.t} · ${Math.round(r.used/60)} min used`;
+ $('#rS').innerHTML=`${num(r.score)}<small> / ${N}</small>`;
+ const weak=SEC.slice().sort((a,b)=>r.by[a].c/r.by[a].n-r.by[b].c/r.by[b].n)[0];
+ $('#rH').textContent=`${r.c} right, ${r.w} wrong, ${r.b} blank`;
+ $('#rL').textContent=`Weakest section: ${weak}. ${r.ded?`Wrong answers cost you ${num(r.ded)} points.`:'No penalties.'} ${r.score<17?'Below 17: Bocconi does not consider applicants under this score.':'Above the 17-point minimum.'}`;
+ $('#rB').innerHTML=SEC.map(s=>`<div class="sb"><span>${s}</span><span class="t"><i style="width:${r.by[s].c/r.by[s].n*100}%"></i></span><b class="n" style="text-align:right">${r.by[s].c} / ${r.by[s].n}</b></div>`).join('');
+ const F=[['wrong','Wrong ('+r.w+')'],['blank','Blank ('+r.b+')'],['flag','Flagged ('+r.fl.filter(Boolean).length+')'],['all','All 50']].concat(SEC.map(s=>[s,s]));
+ $('#flt').innerHTML=F.map(([k,l])=>`<button data-f="${k}" class="${filter==k?'on':''}">${l}</button>`).join('');
+ const items=r.qs.map((q,i)=>({q,i,a:r.ans[i]})).filter(({q,i,a})=>filter=='all'||(filter=='wrong'&&a>=0&&a!=q.a)||(filter=='blank'&&a<0)||(filter=='flag'&&r.fl[i])||q.s==filter);
+ $('#rv').innerHTML=items.length?items.map(({q,i,a})=>`<article class="rv ${a<0?'':a==q.a?'c':'w'}"><div class="meta">Question ${i+1} · ${q.s} · ${a<0?'Blank':a==q.a?'Correct':'Wrong (−'+(r.pen?pen(q):0)+')'}</div>
+  ${q.p?`<details><summary>Show passage</summary>${q.p.map(x=>`<p>${x}</p>`).join('')}</details>`:''}<div>${q.q}</div>
+  <ol>${q.o.map((o,j)=>`<li class="${j==q.a?'ok':j==a?'bad':''}">${L5[j]}. ${o}${j==q.a?' ✓':''}${j==a&&j!=q.a?' (your answer)':''}</li>`).join('')}</ol>
+  <div class="ex"><b>Why:</b> ${q.e}</div></article>`).join(''):'<p class="empty">Nothing in this filter.</p>';
+}
+$('#flt').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;results()}};
+$('#again').onclick=()=>start(RS.t);$('#nextT').onclick=()=>start(RS.t%TESTS+1);$('#home2').onclick=home;
+home();
+}
+</script>
+</body>
+</html>
